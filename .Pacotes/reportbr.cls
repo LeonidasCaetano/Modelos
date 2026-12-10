@@ -52,20 +52,16 @@
 \fi
 
 %==================================================================
-\ifdefined\directlua
-	\RequirePackage{fontspec}%mudar fonte
-	\RequirePackage{pdflscape}
-	\RequirePackage{luacode}
+\ifdefined\directlua \else 
+	\PackageError{reportbr}{Necessário LuaLaTeX}{}
+    \typeout{Execute o arquivo utilizando LuaLaTeX}
+    \batchmode
+    \expandafter\stop
 \fi
-\ifdefined\pdfoutput
-	\RequirePackage{helvet}
-	\renewcommand{\familydefault}{\sfdefault}%Arial
-	\RequirePackage{pdflscape}
-\fi
-\ifdefined\XeTeXversion
-	\RequirePackage{mathspec}%mudar fonte
-	\RequirePackage{lscape}%pag deitada
-\fi
+
+\RequirePackage{fontspec}%mudar fonte
+\RequirePackage{pdflscape}
+\RequirePackage{luacode}
 
 %==================================================================
 \RequirePackage{pgffor}%loop option 1 
@@ -161,57 +157,84 @@
 }
 
 %=========================================================================================
-
 %novos comandos
 %==================================================================
 %definemodel
-\newcommand{\@titulo}{\ }
-\newcommand{\@subtitulo}{}
-\newcommand{\@local}{\ }
-\newcommand{\@institution}{\ }
-\newcommand{\@campus}{\ }
+\begin{luacode*}
+	main_doc_meta = {}
+	--
+	main_doc_meta.title = ""
+	main_doc_meta.subtitle = ""
+	main_doc_meta.place = ""
+	main_doc_meta.institution = ""
+	main_doc_meta.campus = ""
+	--
+	main_doc_meta.authors = {}
+	main_doc_meta.advisor = {}
+	main_doc_meta.coadvisor = {}
+	--
+	main_doc_meta.nota = ""
+	main_doc_meta.keywords = ""
+	main_doc_meta.epigraphy = "\"I heard a definition of an intellectual, that I thought was very interesting: a man who takes more words than are necessary to tell more than he knows.\"\n Dwight D. Eisenhower"
+	main_doc_meta.dedique = ""
+	--
+	main_doc_meta.banca = {}
+	--
+	function print_table(T, sep, sep2)
+		if #T == 0 then
+			return ""
+		end
+		if #T == 1 then
+			return T[1]
+		end
+		--
+		return table.concat(T, sep, 1, #T - 1) .. sep2 .. T[#T]
+	end
+\end{luacode*}
 
-\newcommand{\@autorum}{\ }
-\newcommand{\@autordois}{\ }
-\newcommand{\@autortres}{\ }
-\newcommand{\@autorquatro}{\ }
-\newcommand{\@orientador}{\ }
-\newcommand{\@coorientador}{\ }
+\def\@printDocField#1{\directlua{ tex.sprint(main_doc_meta.#1) }}
+\def\@printDocTable#1#2#3{\directlua{ tex.sprint( print_table(main_doc_meta.#1, #2, #3) ) }}
+\newcommand{\@titulo}{\@printDocField{title}}
+\newcommand{\@subtitulo}{\@printDocField{subtitle}}
+\newcommand{\@local}{\@printDocField{place}}
+\newcommand{\@institution}{\@printDocField{institution}}
+\newcommand{\@campus}{\@printDocField{campus}}
 
-\newcommand{\@nota}{\ }
-\newcommand{\@palavraschaves}{\ }
-\newcommand{\@epigraphy}{\parbox{10cm}{``I heard a definition of an intellectual, that I thought was very interesting: a man who takes more words than are necessary to tell more than he knows."\par Dwight D. Eisenhower}}
-\newcommand{\@dedique}{A família}
-\newcommand{\@bancaum}{\ }
-\newcommand{\@bancadois}{\ }
+\newcommand{\@autores}{\@printDocTable{authors}{"\\par "}{"\\par "}}
+\newcommand{\@orientador}{\@printDocTable{advisor}{", "}{" e "}}
+\newcommand{\@coorientador}{\@printDocTable{coadvisor}{", "}{" e "}}
+
+\newcommand{\@nota}{\@printDocField{nota}}
+\newcommand{\@palavraschaves}{\@printDocField{keywords}}
+\newcommand{\@epigraphy}{\parbox{10cm}{\@printDocField{epigraphy}}}
+\newcommand{\@dedique}{\@printDocField{dedique}}
+\newcommand{\@banca}{\@printDocTable{banca}{"\\par "}{"\\par "}}
 %==================================================================
-\newcommand{\hyperreftit}{}
-\newcommand{\hyperrefsubtit}{}
-\newcommand{\hyperrefautum}{}
-\newcommand{\hyperrefautdos}{}
-\newcommand{\hyperrefauttre}{}
-\newcommand{\hyperrefautqua}{}
-\newcommand{\hyperrefautores}{{\hyperrefautum\hyperrefautdos\hyperrefauttre\hyperrefautqua}}
-\newcommand{\hyperrefkeywords}{}
-%==================================================================
-\newcommand{\titulo}[1]{\renewcommand{\hyperreftit}{#1}\renewcommand{\@titulo}{#1}}
-\newcommand{\subtitulo}[1]{\renewcommand{\hyperrefsubtit}{#1}\renewcommand{\@subtitulo}{\ifstrequal{#1}{}{}{: {#1}}}}
-\newcommand{\local}[1]{\renewcommand{\@local}{#1}}
-\newcommand{\institution}[1]{\renewcommand{\@institution}{\ifstrequal{#1}{}{\ }{\MakeUppercase{#1}}}}
-\newcommand{\campus}[1]{\renewcommand{\@campus}{\ifstrequal{#1}{}{\ }{\MakeUppercase{#1}}}}
+\newcommand{\@setDocVar}[2]{
+	\luaexec{
+		main_doc_meta.#1 = \luastring{#2}
+	}
+}
+\newcommand{\@addToDocVar}[2]{
+	\luaexec{
+		table.insert(main_doc_meta.#1, \luastring{#2})
+	}
+}
+\newcommand{\titulo}[1]{\@setDocVar{title}{#1}}
+\newcommand{\subtitulo}[1]{\@setDocVar{subtitle}{#1}}
+\newcommand{\local}[1]{\@setDocVar{place}{#1}}
+\newcommand{\institution}[1]{\@setDocVar{institution}{#1}}
+\newcommand{\campus}[1]{\@setDocVar{campus}{#1}}
 
-\newcommand{\autorum}[1]	{\ifstrequal{#1}{}{}{\renewcommand{\hyperrefautum} {; #1}\renewcommand{\@autorum}{#1}}}
-\newcommand{\autordois}[1]	{\ifstrequal{#1}{}{}{\renewcommand{\hyperrefautdos}{; #1}\renewcommand{\@autordois}{#1}}}
-\newcommand{\autortres}[1]	{\ifstrequal{#1}{}{}{\renewcommand{\hyperrefauttre}{; #1}\renewcommand{\@autortres}{#1}}}
-\newcommand{\autorquatro}[1]{\ifstrequal{#1}{}{}{\renewcommand{\hyperrefautqua}{; #1}\renewcommand{\@autorquatro}{#1}}}
-\newcommand{\orientador}[1]	{\renewcommand{\@orientador}{\ifstrequal{#1}{}{\ }{Orientador: #1}}}
-\newcommand{\coorientador}[1]{\renewcommand{\@coorientador}{\ifstrequal{#1}{}{\ }{Coorientador: #1}}}
+\newcommand{\addAutor}[1]{\@addToDocVar{authors}{#1}}
+\newcommand{\addOrientador}[1]{\@addToDocVar{advisor}{#1}}
+\newcommand{\addCoorientador}[1]{\@addToDocVar{coadvisor}{#1}}
 
-\newcommand{\nota}[1]{\renewcommand{\@nota}{\ifstrequal{#1}{}{\ }{#1}}}
-\newcommand{\palavraschaves}[1]{\renewcommand{\hyperrefkeywords}{{#1}}\renewcommand{\@palavraschaves}{{#1}}}
-\newcommand{\epigraphy}[1]{\ifstrequal{#1}{}{}{\renewcommand{\@epigraphy}{\parbox{10cm}{#1}}}}
-\newcommand{\dedique}[1]{\ifstrequal{#1}{}{}{\renewcommand{\@dedique}{#1}}}
-\newcommand{\banca}[2]{\renewcommand{\@bancaum}{#1}\renewcommand{\@bancadois}{#2}}
+\newcommand{\nota}[1]{\@setDocVar{nota}{#1}}
+\newcommand{\palavraschaves}[1]{\@setDocVar{keywords}{#1}}
+\newcommand{\epigraphy}[1]{\@setDocVar{epigraphy}{#1}}
+\newcommand{\dedique}[1]{\@setDocVar{dedique}{#1}}
+\newcommand{\addBanca}[1]{\@addToDocVar{banca}{#1}}
 %==================================================================
 \def\frontpages{
 	\begin{titlepage}
@@ -219,8 +242,7 @@
 		\begin{center}
 			{\@institution}\par {\@campus}\par 
 			\vspace*{2cm}\par
-			\@autorum\par \@autordois\par 
-			\@autortres\par \@autorquatro\par
+			\@autores\par 
 			\vspace*{4.3cm}\par
 			\textbf{\MakeUppercase\@titulo}\@subtitulo\par
 			\vfill \@local\\ \data
@@ -233,8 +255,7 @@
 	\begingroup
 		\linespread{1}\selectfont
 		\begin{center}
-			\@autorum\par \@autordois\par
-			\@autortres\par \@autorquatro\par
+			\@autores \par
 			\vspace*{8cm} \MakeUppercase{\@titulo}\@subtitulo\par 
 			\vspace{1cm}\par
 			\hfill \normalsize {\parbox{8cm}{\footnotesize\@nota
@@ -309,25 +330,14 @@ Fonte: #1%
 \pretocmd{\tableofcontents}{\phantomsection}{}{}
 %==================================================================
 %Deitada
-\ifdefined\pdfoutput
-	\newenvironment{deitada}{%
-		\newpage%
-		\begin{landscape}%
-	}{%
-		\end{landscape}%
-		\newpage%
-	}
-\fi
-%=============================================
-\ifdefined\directlua
-	\newenvironment{deitada}{%
-		\newpage%
-		\begin{landscape}%
-	}{
-		\end{landscape}%
-		\newpage%
-	}
-\fi
+
+\newenvironment{deitada}{%
+	\newpage%
+	\begin{landscape}%
+}{
+	\end{landscape}%
+	\newpage%
+}
 %==================================================================
 %Formatar usando Lua
 \ifdefined\directlua
@@ -393,11 +403,11 @@ Fonte: #1%
 			hidelinks,
 			%draft,
 			pdfpagemode=FullScreen,
-			pdftitle=\hyperreftit,
-			pdfauthor=\hyperrefautores,
+			pdftitle=\@printDocField{title},
+			pdfauthor={\@printDocTable{authors}{", "}{" e "}},
 			pdfcreator={Leonidas Caetano},
-			pdfsubject=\hyperrefsubtit,
-			pdfkeywords={\hyperrefkeywords},
+			pdfsubject={\@printDocField{subtitle}},
+			pdfkeywords={\@printDocField{keywords}},
 			]{hyperref}%links
 }{}{\errmessage{Couldn't patch \string\document}}
 
