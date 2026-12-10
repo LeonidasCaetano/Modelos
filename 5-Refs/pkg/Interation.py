@@ -2,10 +2,6 @@ from prompt_toolkit import prompt
 import pkg.refs as refs
 import pkg.database as db
 
-file = ""
-bib_path = ""
-db_path = ""
-
 class InterationError(Exception):
     pass
 
@@ -16,18 +12,17 @@ def ImportConfig(config_path) -> db.Config:
     return db.importbibconfig(config_path)
 
 
-def ImportarData() -> refs.Referencias:
+def ImportarData(db_path: str) -> refs.Referencias:
     print("Insira o nome do arquivo em que estão as referencias(somente nome)")
     print("Caso não exista, insira o nome do que irá exportar")
     while True:
         newfile = input(f"Arquivo: ").strip()
         try:
             data = db.db2data(f"{db_path}{newfile}.refdb")
-            global file; file = newfile
             break
         except FileNotFoundError:
             print(f"Erro em {f"{db_path}{newfile}.refdb"}: Arquivo não encontrado")
-    return data
+    return data, newfile
 
 
 # =============================================================================
@@ -84,13 +79,13 @@ def Visualizarref(data: refs.Referencias, config: db.Config) -> None:
 # =============================================================================
 
 
-def Exportar2Bib(data: refs.Referencias):
-    dest_bib = f"{bib_path}{file}.bib"
+def Exportar2Bib(data: refs.Referencias, path: str, file: str):
+    dest_bib = f"{path}{file}.bib"
     db.data2bib(data, dest_bib)
 
 
-def Exportar2Db(data: refs.Referencias):
-    dest_db = f"{db_path}{file}.refdb"
+def Exportar2Db(data: refs.Referencias, path: str, file: str):
+    dest_db = f"{path}{file}.refdb"
     db.data2db(data, dest_db)
 
 
