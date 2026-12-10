@@ -1,21 +1,21 @@
 %=========================================================================================
 %tipo né
-\documentclass[12pt, imakeidx]{.Pacotes/reportbr}
+\documentclass[12pt, imakeidx]{Pacotes/articlebr}
 %==================================================================
 %pacotes
-\input{.PreAmbulo/10Pacotes}
+\input{PreAmbulo/10Pacotes}
 %==================================================================
 %titles & alineas
-\usepackage{.Pacotes/pagesec}
+\usepackage{Pacotes/pagesec}
 %==================================================================
 %Formatar sumário
-\usepackage{.Pacotes/sumario}
+\usepackage{Pacotes/sumario}
 %==================================================================
 %formatar referencias e citações
-\usepackage[5-Refs/referencias.bib]{.Pacotes/refs}
+\usepackage[4-Refs/referencias.bib]{Pacotes/refs}
 %==================================================================
 %tikz
-\input{.PreAmbulo/90Tikz}
+\input{PreAmbulo/90Tikz}
 %\usetikzlibrary{external}
 %\tikzexternalize[prefix=Ilustrações/Tikz/]
 %==================================================================
@@ -23,26 +23,22 @@
 \titulo			{Meu modelo ABNT}
 \subtitulo		{}
 \local			{Rio de Janeiro, RJ}
-\institution	{Fundação Getúlio Vargas}
+\institution		{}
 \campus			{}
 %=============================================
-\autorum	 	{Leonidas Caetano da Silva}
+\autorum	 		{Leonidas Caetano da Silva}
 \autordois	 	{}
 \autortres	 	{}
 \autorquatro 	{}
-\orientador	 	{None}
-\coorientador	{None}
+\orientador	 	{}
+\coorientador	{}
 %=============================================
-\nota			{Teste}
 \palavraschaves	{"LuaLaTeX", "ABNT", "Python", }
-\epigraphy		{}
-\dedique		{GabiOli}
-\banca			{}{}
 %==================================================================
 %\usepackage{todonotes}
 %=========================================================================================
 \begin{document}
-\input{.PreAmbulo/120SetsIniciais}
+\input{PreAmbulo/120SetsIniciais}
 %==================================================================
 \begin{titlepage}
 \makeatletter
@@ -50,66 +46,29 @@
 \makeatother
 \end{titlepage}
 %=============================================
-
-\frontpages
-
-%==================================================================
-
-\input{1-PreTextual/FichaCatalografica}
-\newpage
-
-\input{1-PreTextual/Errata}
-\newpage
-
-\input{1-PreTextual/FolhaDeAprovacao}
-\newpage
-
-%==================================================================
-
-\printdedicatoria
-
-\input{1-PreTextual/Agradecimentos}
-\newpage
-
-\printepigraphy
-
-\input{1-PreTextual/Resumo}
-
-%==================================================================
-
-\input{1-PreTextual/Listas}
+\frontheader
 
 %==================================================================
 
 \bodysec
 
-%==================================================================
-
-%texto
-
-\input{2-Textual/1-Desenvolvimento/D1}
-
-\input{2-Textual/1-Desenvolvimento/D2}
-
-\input{2-Textual/1-Desenvolvimento/D3}
-
-\input{2-Textual/1-Desenvolvimento/D4}
-
-\input{2-Textual/1-Desenvolvimento/D5}
-
-\input{2-Textual/1-Desenvolvimento/D6}
+\tableofcontents
 
 %==================================================================
 
 %texto
 
-\input{2-Textual/2-Desenvolvimento/D1}
+\input{1-Textual/1-Desenvolvimento/D1}
 
-\input{2-Textual/2-Desenvolvimento/D2}
+\input{1-Textual/1-Desenvolvimento/D2}
 
-\input{2-Textual/2-Desenvolvimento/D3}
+\input{1-Textual/1-Desenvolvimento/D3}
 
-\input{2-Textual/2-Desenvolvimento/D4}
+\input{1-Textual/1-Desenvolvimento/D4}
+
+\input{1-Textual/1-Desenvolvimento/D5}
+
+\input{1-Textual/1-Desenvolvimento/D6}
 
 %==================================================================
 
@@ -117,8 +76,8 @@
 
 %==================================================================
 
-\let\tmp\chapter
-\let\chapter\finalsection
+\let\tmp\section
+\let\section\finalsection
 
 \makeref{Referências}\nocite{*}
 
@@ -126,21 +85,21 @@
 
 %==================================================================
 
-\let\chapter\append
+\let\section\append
 
-\input{3-PosTextual/Apendices/A1}
-
-%==================================================================
-
-\let\chapter\anex
-
-\input{3-PosTextual/Anexos/A1}
-
-\input{3-PosTextual/Anexos/A1}
+\input{2-PosTextual/Apendices/A1}
 
 %==================================================================
 
-\let\chapter\finalsection
+\let\section\anex
+
+\input{2-PosTextual/Anexos/A1}
+
+\input{2-PosTextual/Anexos/A1}
+
+%==================================================================
+
+\let\section\finalsection
 
 \ifdefined\printindex \printindex\fi
 

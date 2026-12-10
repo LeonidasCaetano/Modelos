@@ -17,6 +17,10 @@
 \fancyhf{}%\renewcommand{\headrulewidth}{15pt}
 }
 
+\ifdefined\frontheader
+\pretocmd{\frontheader}{\thispagestyle{plain}}{}{}
+\fi
+
 \fancypagestyle{body}{%
 \fancyhf{}%
 \fancyhead[R]{\footnotesize\hyperref[toc]{\thepage}\hspace{1cm}}%
@@ -99,6 +103,8 @@
 	\renewcommand{\theparagraph}		{\thesubsubsection.\arabic{paragraph}}
 
 	%capitulo é fancy
-	\assignpagestyle{\chapter}{body}
+	\ifdefined\chapter
+		\assignpagestyle{\chapter}{body}
+	\fi
 	\pagestyle{body}
 }
