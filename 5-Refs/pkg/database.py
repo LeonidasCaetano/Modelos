@@ -13,7 +13,7 @@ def importbibconfig(file: str) -> Config:
     return config
 
 
-def line2bibconfig(linha: str, config: dict) -> tuple[str, list[RefFields]]:
+def line2bibconfig(linha: str) -> tuple[str, list[RefFields]]:
     tipo, *fieldss = linha.strip().split("--part--")
     fields : list[RefFields] = []
     for group_field in fieldss:
@@ -24,7 +24,7 @@ def line2bibconfig(linha: str, config: dict) -> tuple[str, list[RefFields]]:
 
 def db2data(db: str) -> fx.Referencias:
     data = fx.Referencias()
-    with open(db, "rb", encoding="utf-8") as arquivo:
+    with open(db, "r", encoding="utf-8") as arquivo:
         for linha in arquivo:
             data.insert(*line2ref(linha))
     return data
@@ -34,7 +34,7 @@ def line2ref(linha: str) -> tuple[str, str, fx.Ref]:
     key, tipo, *reff = linha.strip().split("--+--")
     ref : fx.Ref = {}
     for field in reff:
-        k, v = field.split("=")
+        k, v = field.split("=", 1)
         ref[k] = v
     return (key, tipo, ref)
 
@@ -43,7 +43,7 @@ def line2ref(linha: str) -> tuple[str, str, fx.Ref]:
 def data2db(data: fx.Referencias, destino: str) -> None:
     tabela = data.referencias.group_by_type()
 
-    with open(destino, "wb", encoding="utf-8") as arquivo:
+    with open(destino, "w", encoding="utf-8") as arquivo:
         for t, R  in tabela.items():
             for k, r in R.items():
                 ref2db(k, t, r, arquivo)

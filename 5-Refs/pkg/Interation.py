@@ -8,20 +8,21 @@ class InterationError(Exception):
 
 # =============================================================================
 
+
 def ImportConfig(config_path) -> db.Config:
     return db.importbibconfig(config_path)
 
 
-def ImportarData(db_path: str) -> refs.Referencias:
+def ImportarData(db_path: str) -> tuple[refs.Referencias, str]:
     print("Insira o nome do arquivo em que estão as referencias(somente nome)")
     print("Caso não exista, insira o nome do que irá exportar")
-    while True:
-        newfile = input(f"Arquivo: ").strip()
-        try:
-            data = db.db2data(f"{db_path}{newfile}.refdb")
-            break
-        except FileNotFoundError:
-            print(f"Erro em {f"{db_path}{newfile}.refdb"}: Arquivo não encontrado")
+    
+    newfile = input(f"Arquivo: ").strip()
+    try:
+        data = db.db2data(f"{db_path}{newfile}.refdb")
+    except FileNotFoundError:
+        print(f"{f"{db_path}{newfile}.refdb"} será criado")
+        data = refs.Referencias()
     return data, newfile
 
 
@@ -104,17 +105,18 @@ def Get_entrada_opt():
 
 def Interface(data: refs.Referencias, config: db.Config):
     counter = 0
-    try:
-        while True:
-            counter+=1
-            entrada = Get_entrada_opt()
+
+    while True:
+        counter+=1
+        entrada = Get_entrada_opt()
+        try:
             match entrada:
                 case "1":
-                    data = InsertRef(data, config)
+                    InsertRef(data, config)
                 case "2":
-                    data = EditarRef(data, config)
+                    EditarRef(data, config)
                 case "3":
-                    data = RemoverRef(data)
+                    RemoverRef(data)
                 case "4":
                     Visualizarref(data, config)
                 case "5":
@@ -122,12 +124,13 @@ def Interface(data: refs.Referencias, config: db.Config):
                 case _:
                     print("Insira uma opção válida!")
 
-            if counter > 100:
-                print("Você deveria tomar um café e descansar")
-                break
-    except InterationError as e:
-        print("Something went wrong")
-        print(e)
-    except Exception as e:
-        print("Something went wrong")
-        print(e)
+        except InterationError as e:
+            print("Something went wrong")
+            print(e)
+        except Exception as e:
+            print("Something went wrong")
+            print(e)
+
+        if counter > 100:
+            print("Você deveria tomar um café e descansar")
+            break

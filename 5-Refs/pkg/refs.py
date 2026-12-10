@@ -1,5 +1,5 @@
 # Gerenciamento
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 class OperationalError(Exception):
@@ -8,31 +8,31 @@ class OperationalError(Exception):
 
 Ref = dict[str, str]
 
-
+@dataclass
 class Table:
-    tab: dict[str, tuple[str, Ref]]
-
+    tab: dict[str, tuple[str, Ref]] = field(default_factory=dict)
 
     def drop(self, key: str):
-        return self.tab.pop(key, None) == None
+        return self.tab.pop(key, None) != None
 
 
     def group_by_type(self) -> dict[str, dict[str, Ref]]:
-        grouped: dict[str, Table]
+        grouped: dict[str, dict[str, Ref]] = {}
         for k, (t, r) in self.tab.items():
             if t not in grouped:
                 grouped[t] = {}
             grouped[t][k] = r
+        return grouped
 
 
 @dataclass
 class Referencias:
-    referencias: Table
+    referencias: Table = field(default_factory=Table)
 
     def insert(self, key: str, tipo: str, ref: Ref):
         if key in self.referencias.tab.keys() :
             raise OperationalError("Key already used")
-        self.referencias[key] = (tipo, ref)
+        self.referencias.tab[key] = (tipo, ref)
 
 
     def remove(self, key: str) -> bool:
@@ -66,6 +66,6 @@ class Referencias:
                 print(f"\t>{opt}:")
                 if opt not in grouped.keys():
                     return
-                for k, r in grouped[opt]:
+                for k, r in grouped[opt].items():
                     self.view(k, r, config[opt][0])
 
