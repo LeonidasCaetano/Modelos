@@ -3,10 +3,14 @@
 \ifdefined\pdfoutput%
 	\typeout{using pdfTeX}
 \fi
+
 \ifdefined\directlua
+	\typeout{using LuaTex}
 	\setmainfont{Arial}					%Arial :)
 \fi
+
 \ifdefined\XeTeXversion
+	\typeout{using XeTeX}
 	\setmainfont{Arial}					%Arial :)
 \fi
 
@@ -14,14 +18,9 @@
 \setlength{\parskip}{3pt}				%Distancia entre paragrafos
 \setlength{\parindent}{1.5cm}			%Recuo da primeira linha
 
-%Counters
-\setcounter{secnumdepth}{5}				%Até seção quintenária
-\setcounter{tocdepth}{5}				%Até seção quintenária
-
 %Espaçamento
 %\fontsize{12pt}{18pt}\selectfont
 \linespread{1.5}\selectfont
-\initsec   								%pacote de titulos
 
 %Página tema escuro
 %\pagecolor{black}

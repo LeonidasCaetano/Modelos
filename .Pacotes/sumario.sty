@@ -2,227 +2,28 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{sumario}[sumario]
 %=========================================================================================
-\RequirePackage{Pacotes/luasiglas}
-\RequirePackage{titletoc}%formatar sumario
-\RequirePackage{newfloat}%novos ambientes/listas
+\RequirePackage{.Pacotes/luasiglas}
 \RequirePackage{listings}
-\RequirePackage[shortlabels]{enumitem}
-%=========================================================================================
-\SetupFloatingEnvironment{figure}{
-	fileext 		 = lol,
-	placement 		 = H,
-	chapterlistsgaps = off
-}
-\renewcommand{\thefigure}{\arabic{figure}}
-%=============================================
-\SetupFloatingEnvironment{table}{
-	fileext 		 = lol,
-	placement 		 = H,
-	chapterlistsgaps = off
-}
-\IfFileExists{Pacotes/longtab.sty}{
-\RequirePackage[lol]{Pacotes/longtab}
-\let\longtable\longtabela\relax
-\let\endlongtable\endlongtabela\relax}{}
-\renewcommand{\thetable}{\arabic{table}}
 %==================================================================
-\DeclareFloatingEnvironment[
-    fileext  		 	= lol,
-    listname 		 	= LISTA DE QUADROS,
-    name 				= Quadro,
-    placement 			= !ht,
-    chapterlistsgaps 	= off
-]{quadro}
-\IfFileExists{Pacotes/longquadro.sty}{
-\RequirePackage[lol]{Pacotes/longquadro}}{}
-\renewcommand{\thequadro}{\arabic{quadro}}
-%=============================================
-\DeclareFloatingEnvironment[
-    fileext 				= lol,
-    listname	 	 		= LISTA DE GRÁFICOS,
-    name 				= Gráfico,
-    placement 			= !ht,
-    chapterlistsgaps 	= off
-]{grafico}
-\renewcommand{\thegrafico}{\arabic{grafico}}
-%=============================================
-\lstset{
-	numberbychapter	= false,
-	backgroundcolor	= \color{lightgray},
-	commentstyle		= \color{red},
-	keywordstyle		= \color{blue},
-	numberstyle		= \tiny,
-    stringstyle		= \color{purple}, 
-   	identifierstyle	= \color{violet},
-   	rulecolor 		= \color{black},
-	breaklines 		= true,
-	basicstyle 		= \footnotesize\color{black},
-	columns			= fullflexible
-}
-\def\lstlistingname{Código}
-\def\lstlistingautorefname{Código}
-\def\lstlistlistingname{Lista de códigos}
-%==================================================================
-\DeclareFloatingEnvironment[
-    fileext 		 		= lol,
-    listname 			= LISTA DE ILUSTRAÇÕES,
-    name 				= Ilustração,
-    chapterlistsgaps 	= off
-]{ilustracao}
-%=========================================================================================
-\def\linhapad{\space\titlerule*[.3pc]{.}\contentspage\vspace{\distanciasecs}}
-\newlength{\caixalargsec}
-\newlength{\distanciasecs}
-\setlength{\caixalargsec}{2cm}
-\setlength{\distanciasecs}{0cm}
-%==================================================================
-\setlist[description,1]{align = left,
-	topsep 			= 0cm,
-	itemindent 		= 0cm,  
-	leftmargin 		= \caixalargsec, 
-	labelwidth 		= \caixalargsec,
-	labelsep 		= 0em, 
-	labelindent 		= 0cm, 
-	listparindent 	= \parindent,
-	itemsep 			= \distanciasecs,
-	parsep 			= \parskip,
-	font				= \normalsize, 
-	format			= \normalfont
-}
-%==================================================================
-%apendice
-\titlecontents{finalsection}[\caixalargsec]
-{\bfseries}
-{\MakeUppercase}
-{}
-{\linhapad}
-[]
-%==================================================================
-%apendice
-\titlecontents{append}[\caixalargsec]
-{\bfseries}
-{APÊNDICE\space\thecontentslabel\space-\space\MakeUppercase}
-{}
-{\linhapad}
-[]
-%==================================================================
-%anexo
-\titlecontents{anex}[\caixalargsec]
-{\bfseries}
-{ANEXO\space\thecontentslabel\space-\space\MakeUppercase}
-{}
-{\linhapad}
-[]
-%==================================================================
-\ifdefined\chapter
-	\titlecontents{chapter}[\caixalargsec]
-	{\bfseries}
-	{\contentslabel{\caixalargsec}\MakeUppercase}
-	{}
-	{\linhapad}
-	[]
-	%==================================================================
-	%seção
-	\titlecontents{section}[\caixalargsec]
-	{}
-	{\contentslabel{\caixalargsec}\MakeUppercase}
-	{}
-	{\linhapad}
-	[]
-	%==================================================================
-	%3º
-	\titlecontents{subsection}[\caixalargsec]
-	{}
-	{\contentslabel{\caixalargsec}}
-	{}
-	{\linhapad}
-	[]
-\else
-	\titlecontents{section}[\caixalargsec]
-	{\bfseries}
-	{\contentslabel{\caixalargsec}\MakeUppercase}
-	{}
-	{\linhapad}
-	[]
-	%==================================================================
-	%seção
-	\titlecontents{subsection}[\caixalargsec]
-	{}
-	{\contentslabel{\caixalargsec}\MakeUppercase}
-	{}
-	{\linhapad}
-	[]
-\fi
-%==================================================================
-%3º
-\titlecontents{subsubsection}[\caixalargsec]
-{}
-{\contentslabel{\caixalargsec}}
-{}
-{\linhapad}
-[]
-%==================================================================
-%4º
-\titlecontents{paragraph}[\caixalargsec]
-{}
-{\contentslabel{\caixalargsec}}
-{}
-{\linhapad}
-[]
-%==================================================================
-%5º
-\titlecontents{subparagraph}[\caixalargsec]
-{}
-{\contentslabel{\caixalargsec}}
-{}
-{\linhapad}
-[]
-%==================================================================
-\newcommand{\@applytocfmt}[1]{
-\titlecontents{#1}[0cm]{}
-{\expandafter\csname #1autorefname\endcsname\space\thecontentslabel\space-\space}
-{}{\linhapad}[]
-}
-\@applytocfmt{figure}
-\@applytocfmt{table}
-\@applytocfmt{grafico}
-\@applytocfmt{quadro}
-\@applytocfmt{lstlisting}
-%=========================================================================================
-\newcommand{\printlistasdeilustracoes}{%
-\listofilustracaos%
-}
 
-%(no) restart sempre que
-\ifdefined\chapter 
-	\counterwithout{figure}	{chapter}
-	\counterwithout{table}	{chapter}
-	\counterwithout{quadro}	{chapter}
-	\counterwithout{grafico}	{chapter}
-\fi
+\setbeamertemplate{section in toc}[circle]
+\setbeamertemplate{subsection in toc}[square]
 
-%=========================================================================================
+\setbeamertemplate{section in toc shaded}[default][30]
+\setbeamertemplate{subsection in toc shaded}[default][30]
 
-%Configuração gráfica
-\def\@padraoilustra{%
-\footnotesize%
-\linespread{1}\selectfont%
-\centering%
-}
+\setbeamercolor{section in toc shaded}{fg=gray}
 
-\newcommand{\@applyfmt}[1]{\expandafter\renewcommand\csname #1\endcsname[1][]{
-	\ifstrequal{##1}{}{\@float{#1}\@padraoilustra}{\@float{#1}[##1]\@padraoilustra}
-}}
+\setbeamercolor{section number projected}{bg=blue!70!black, fg=white}
+\setbeamercolor{subsection number projected}{bg=cyan!60!black, fg=white}
 
-%floats
-\@applyfmt{figure}
-\@applyfmt{table}
-\@applyfmt{quadro}
-\@applyfmt{grafico}
-
-%longs
-\AtBeginEnvironment{longtable} {\@padraoilustra}
-\AtBeginEnvironment{longquadro}{\@padraoilustra}
-%=========================================================================================
+\setbeamercolor{section in toc}{fg=black}
+\setbeamercolor{subsection in toc}{fg=darkgray}
 
 
+\setbeamerfont{section in toc}{size=\normalsize, series=\normalfont}
+\setbeamerfont{subsection in toc}{size=\small, series=\mdseries}
+
+
+\addtobeamertemplate{section in toc}{}{\vspace{-25pt}}
+\addtobeamertemplate{subsection in toc}{}{\vspace{-5pt}}

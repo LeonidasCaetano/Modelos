@@ -1,0 +1,45 @@
+\section{Introdução e Tipografia}
+
+\begin{frame}{Teste de Estilo e Listas}{Subtítulo demonstrando o contraste do pagesec.sty}
+    Este é um texto normal usando a fonte padrão definida na classe \texttt{reportbr}. Abaixo, o comportamento das listas e siglas (\texttt{luasiglas}):
+
+    \begin{itemize}
+        \item Uso de sigla: \sigla{FGV}{Fundação Getúlio Vargas} e \abrev{ex.}{exemplo}.
+        \item Glossário: O \gloss{LuaLaTeX}{compilador TeX com suporte nativo a Lua} permite cálculos dinâmicos.
+        \item Item com destaque estrutural e \textbf{negrito}.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \begin{enumerate}
+        \item Primeiro passo numerado.
+        \item Segundo passo com unidade: 25.
+    \end{enumerate}
+\end{frame}
+
+\section{Blocos, Colunas e Matemática}
+
+\begin{frame}{Blocos e Funções em Lua}{Testando luacmds.lua e equações}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Formatação Automática (Lua)}
+                \begin{itemize}
+                    \item Moeda: \FMoeda{12500.5}
+                    \item Porcentagem: \FPorc{0.8452}
+                    \item Inteiro: \FInt{1500000}
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Matemática em Português}
+                As funções trigonométricas foram adaptadas para o padrão brasileiro:
+                \begin{equation}
+                    f(x) = \sin(x) + \cos(x) \cdot \tan(\theta)
+                \end{equation}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.3cm}
+    \fonte[Elaborado pelo autor para teste (2026)]
+\end{frame}

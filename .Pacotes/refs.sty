@@ -64,39 +64,32 @@
 
 
 %======================================================================
-%Outros tipos de ref
-\DeclareBibliographyDriver{video}{%
-\printnames{author}\newunit\newblock
-\printfield{title}\setunit{\subtitlepunct}\newblock
-\printfield{subtitle}\newunit\newblock
-\printlist{location}\newunit\newblock
-\printlist{jornaltitle}\newunit\newblock
-\printfield{year}\newunit\newblock
-\printfield{url}\newunit\newblock
-\printurldate
-}
 
-\DeclareBibliographyDriver{mapa}{%
-\printnames{author}\newunit\newblock
-\printfield{title}\setunit{\subtitlepunct}\newblock
-\printfield{subtitle}\newunit\newblock
-\printlist{location}\newunit\newblock
-\printlist{jornaltitle}\newunit\newblock
-\printfield{year}\newunit\newblock
-\printfield{url}\newunit\newblock
-\printurldate
-}
 
-\DeclareBibliographyDriver{dados}{%
-\printnames{author}\newunit\newblock
-\printfield{title}\setunit{\subtitlepunct}\newblock
-\printfield{subtitle}\newunit\newblock
-\printlist{location}\newunit\newblock
-\printlist{jornaltitle}\newunit\newblock
-\printfield{year}\newunit\newblock
-\printfield{url}\newunit\newblock
-\printurldate
-}
+\setbeamertemplate{bibliography item}[square]
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamertemplate{bibliography item}[text]
+
+\setbeamercolor{bibliography item}{parent=section in toc}
+\setbeamercolor{bibliography entry author}{parent=section in toc}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=gray}
+\setbeamercolor{bibliography entry note}{fg=gray}
+
+\setbeamerfont{bibliography item}{size=\footnotesize}
+\setbeamerfont{bibliography entry author}{size=\footnotesize}
+\setbeamerfont{bibliography entry title}{size=\footnotesize}
+\setbeamerfont{bibliography entry location}{size=\footnotesize}
+\setbeamerfont{bibliography entry note}{size=\footnotesize}
+
+\setlength{\bibitemsep}{0.6\baselineskip}
+
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=black}
+\setbeamercolor{bibliography entry note}{fg=black}
+
+
 
 \DeclareBibliographyAlias{noticia}{article}
 

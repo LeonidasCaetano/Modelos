@@ -1,0 +1,30 @@
+\section{Teoremas, Demonstrações e Código}
+
+\begin{frame}{Enunciação e Demonstração}{Testando ambientes matemáticos no estilo}
+    \begin{theorem}[Teorema Fundamental da Cifra de Hill]
+        Uma matriz chave $K \in M_n(\mathbb{Z}_m)$ é invertível se, e somente se, $\gcd(\det(K), m) = 1$.
+    \end{theorem}
+
+    \begin{proof}
+        Como $\mathbb{Z}_m$ é um anel comutativo com unidade, $K$ possui inversa $K^{-1}$ se, e somente se, $\det(K)$ é uma unidade em $\mathbb{Z}_m$, o que equivale a $\det(K)$ e $m$ serem coprimos.
+    \end{proof}
+
+    \begin{exampleblock}{Observação Prática}
+        Para $m = 26$, exige-se $\det(K) \not\equiv 0 \pmod{2}$ e $\det(K) \not\equiv 0 \pmod{13}$.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{Bloco de Código}
+    \begin{alertblock}{Atenção: Opção [fragile]}
+        No Beamer, qualquer slide contendo \texttt{lstlisting} ou \texttt{verbatim} exige o parâmetro \texttt{[fragile]} no ambiente \texttt{frame}.
+    \end{alertblock}
+
+    \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize, frame=single]
+function mod_inv(a, m)
+    for x = 1, m - 1 do
+        if (a * x) % m == 1 then return x end
+    end
+    return nil
+end
+    \end{lstlisting}
+\end{frame}
