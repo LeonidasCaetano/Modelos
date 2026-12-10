@@ -1,9 +1,15 @@
 %=========================================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{reportbr}[2014/08/16 Example LaTeX class]
+\ProvidesClass{reportbr}[2026/12/12 just a LaTeX report class]
 
 \DeclareOption{booktabs}{\def\@bktbspkg{\RequirePackage{booktabs}}}
 \DeclareOption{imakeidx}{\def\@imkidxpkg{\RequirePackage{imakeidx}}}
+\DeclareOption{loop}{
+	\def\@loopspkgs{
+		\RequirePackage{pgffor}
+		\RequirePackage{forloop}
+	}
+}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{report}}
 \ProcessOptions\relax
 \LoadClass{report}
@@ -13,33 +19,31 @@
 \RequirePackage[english,brazil]{babel}%Pacote BR
 
 %==================================================================
-\RequirePackage{mathtools}%equações matematicas
-\RequirePackage{amsfonts}%letras matematicas
+\RequirePackage{mathtools}
+\RequirePackage{amsfonts}
 \RequirePackage{siunitx}\sisetup{detect-all}%Unidades
-\RequirePackage{polynom}%divisão polinomial
-\RequirePackage{chemfig}%quimica
 
 %==================================================================
-\RequirePackage{graphicx}%Inserir imagem
-\RequirePackage{xcolor}%cores
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
 
 %==================================================================
 %Tabelas
-\RequirePackage{multirow}%multilinha
-\RequirePackage{array}%basicão
-\RequirePackage{tabularx}%tabela estranha
-\RequirePackage{colortbl}%cores
-\ifdefined\@bktbspkg \@bktbspkg\fi%solo for py
+\RequirePackage{multirow}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{colortbl}
+\ifdefined\@bktbspkg \@bktbspkg\fi
 
 %==================================================================
 \RequirePackage[T1]{fontenc}%acentos
-\RequirePackage{indentfirst}%recuo 1º paragrafo
-\RequirePackage{parskip}%distancia entre paragrafos
+\RequirePackage{indentfirst}
+\RequirePackage{parskip}
 
 %==================================================================
-\RequirePackage{calc}%operação com variaveis
+\RequirePackage{calc}
 \RequirePackage[section]{placeins}
-\RequirePackage{float}%posição absoluta
+\RequirePackage{float}
 
 %==================================================================
 \RequirePackage{etoolbox}
@@ -48,7 +52,7 @@
 	\indexsetup{level=\chapter}
 	\makeindex[columns=1, title=Índice]
 	\let\addaoindice\index
-	\renewcommand{\index}[1]{\addaoindice{\MakeTitlecase{#1}}}
+	\renewcommand{\index}[1]{#1\addaoindice{\MakeTitlecase{#1}}}
 \fi
 
 %==================================================================
@@ -59,13 +63,12 @@
     \expandafter\stop
 \fi
 
-\RequirePackage{fontspec}%mudar fonte
+\RequirePackage{fontspec}
 \RequirePackage{pdflscape}
 \RequirePackage{luacode}
 
 %==================================================================
-\RequirePackage{pgffor}%loop option 1 
-\RequirePackage{forloop}%loop option 2
+\ifdefined\@loopspkgs \@loopspkgs\fi
 
 %==================================================================
 \RequirePackage{appendix}
@@ -163,33 +166,22 @@
 \begin{luacode*}
 	main_doc_meta = {}
 	--
-	main_doc_meta.title = ""
-	main_doc_meta.subtitle = ""
-	main_doc_meta.place = ""
-	main_doc_meta.institution = ""
-	main_doc_meta.campus = ""
+	main_doc_meta.title = "\\ "
+	main_doc_meta.subtitle = "\\ "
+	main_doc_meta.place = "\\ "
+	main_doc_meta.institution = "\\ "
+	main_doc_meta.campus = "\\ "
 	--
 	main_doc_meta.authors = {}
 	main_doc_meta.advisor = {}
 	main_doc_meta.coadvisor = {}
 	--
-	main_doc_meta.nota = ""
-	main_doc_meta.keywords = ""
+	main_doc_meta.nota = "\\ "
+	main_doc_meta.keywords = "\\ "
 	main_doc_meta.epigraphy = "\"I heard a definition of an intellectual, that I thought was very interesting: a man who takes more words than are necessary to tell more than he knows.\"\n Dwight D. Eisenhower"
-	main_doc_meta.dedique = ""
+	main_doc_meta.dedique = "\\ "
 	--
 	main_doc_meta.banca = {}
-	--
-	function print_table(T, sep, sep2)
-		if #T == 0 then
-			return ""
-		end
-		if #T == 1 then
-			return T[1]
-		end
-		--
-		return table.concat(T, sep, 1, #T - 1) .. sep2 .. T[#T]
-	end
 \end{luacode*}
 
 \def\@printDocField#1{\directlua{ tex.sprint(main_doc_meta.#1) }}

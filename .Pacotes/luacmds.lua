@@ -8,3 +8,15 @@ function formatar_n_casas(amount,n_casas)
   end
   return formatted
 end
+
+function print_table(T, sep, sep2)
+  local n = #T
+  if n == 0 then
+    return ""
+  end
+  if n == 1 then
+    return T[1]
+  end
+  --
+  return table.concat(T, sep, 1, n - 1) .. sep2 .. T[n]
+end

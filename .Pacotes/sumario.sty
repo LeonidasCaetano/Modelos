@@ -6,7 +6,6 @@
 \RequirePackage{titletoc}%formatar sumario
 \RequirePackage{newfloat}%novos ambientes/listas
 \RequirePackage{listings}
-\RequirePackage[shortlabels]{enumitem}
 %=========================================================================================
 \SetupFloatingEnvironment{figure}{
 	fileext 		 = lol,
@@ -76,19 +75,7 @@
 \setlength{\caixalargsec}{2cm}
 \setlength{\distanciasecs}{0cm}
 %==================================================================
-\setlist[description,1]{align = left,
-	topsep 			= 0cm,
-	itemindent 		= 0cm,  
-	leftmargin 		= \caixalargsec, 
-	labelwidth 		= \caixalargsec,
-	labelsep 		= 0em, 
-	labelindent 		= 0cm, 
-	listparindent 	= \parindent,
-	itemsep 			= \distanciasecs,
-	parsep 			= \parskip,
-	font				= \normalsize, 
-	format			= \normalfont
-}
+\setlength{\@wordBoxSize}{\caixalargsec}
 %==================================================================
 %apendice
 \titlecontents{finalsection}[\caixalargsec]

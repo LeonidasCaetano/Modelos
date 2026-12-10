@@ -11,6 +11,7 @@
 
 \RequirePackage{luacode}
 \RequirePackage{siunitx}
+\RequirePackage[shortlabels]{enumitem}
 
 \def\siglalistin{siglas}
 \def\abrevlistin{abrevs}
@@ -110,4 +111,22 @@
 
 \AtEndDocument{
 \immediate\closeout\minhalow
+}
+
+%================================================
+\newlength{\@wordBoxSize}
+\setlength{\@wordBoxSize}{2cm}
+
+\setlist[description,1]{align = left,
+	topsep 			= 0cm,
+	itemindent 		= 0cm,  
+	leftmargin 		= \@wordBoxSize, 
+	labelwidth 		= \@wordBoxSize,
+	labelsep 		= 0em, 
+	labelindent 	= 0cm, 
+	listparindent 	= \parindent,
+	itemsep 		= \distanciasecs,
+	parsep 			= \parskip,
+	font			= \normalsize, 
+	format			= \normalfont
 }
