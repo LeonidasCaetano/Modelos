@@ -4,10 +4,10 @@ import pkg.database as db
 
 config: dict[str, tuple] = {}
 config_path = "tipos.config"
+file = ""
 
 bib_path = ""
 db_path = ""
-file_src: list[str] = []
 
 
 class InterationError(Exception):
@@ -16,41 +16,22 @@ class InterationError(Exception):
 
 # =============================================================================
 
-
-def error_block(f):
-    def wrapper(l, v):
-        try:
-            return f(l, v), True
-        except FileNotFoundError:
-            print(f"Erro em {v}: Arquivo não encontrado")
-        return v, False
-    return wrapper
-
-
-# =============================================================================
-
-
 def ImportConfig():
     global config
     config = db.importbibconfig(config_path)
 
 
 def ImportarData(data: dict = {}):
-    global file_src
-    print("Insira o nome dos arquivos que estão as referencias um a um (somente nome)")
-    print("Se não existir mais, insira um espaço em branco")
+    print("Insira o nome do arquivo em que estão as referencias(somente nome)")
+    print("Caso não exista, insira o nome do que irá exportar")
     while True:
-        newfile = input(f"1º arquivo: ")
-        if newfile.strip() == "":
+        newfile = input(f"Arquivo: ").strip()
+        try:
+            data = db.db2data(f"{db_path}{newfile}.refdb")
+            global file; file = newfile
             break
-
-        if newfile in file_src:
-            print("Arquivo já carregado")
-            continue
-
-        data, scss = error_block(db.db2data)(f"{db_path}{newfile}.refdb", data)
-        if scss:
-            file_src.append(newfile.strip())
+        except FileNotFoundError:
+            print(f"Erro em {f"{db_path}{newfile}.refdb"}: Arquivo não encontrado")
     return data
 
 

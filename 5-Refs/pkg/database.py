@@ -1,31 +1,29 @@
 import pkg.refs as fx
+from dataclasses import dataclass
 
+RefFields = list[str]
+Config = dict[str, list[RefFields]]
 
-def importbibconfig(file: str):
-    config: dict[str, tuple[list[str], ...]] = dict()
+def importbibconfig(file: str) -> Config:
+    config: Config = dict()
     with open(file, "r", encoding="utf-8") as conf:
         for linha in conf:
-            config = line2bibconfig(linha, config)
+            t, data = line2bibconfig(linha)
+            config[t] = data
     return config
 
 
-def line2bibconfig(linha: str, config: dict):
-    opt, req_and_type = linha.strip().split(" --required-- ")
-    optional = [part_o_opt.split() for part_o_opt in opt.split(" --part-- ")]
-    required = req_and_type.split()
-    tipo = required.pop()
-    config[tipo] = (required, *optional)
-    return config
+def line2bibconfig(linha: str, config: dict) -> tuple[str, list[RefFields]] :
+    pass
 
 # import data
 
-
-def db2data(db: str, data: dict):
+def db2data(db: str) -> fx.Referencias:
+    data = fx.Referencias()
     try:
         with open(db, "r", encoding="utf-8") as arquivo:
             for linha in arquivo:
-                fields, ref, tipo = line2ref(linha)
-                data = fx.insertref(fields, ref, tipo, data)
+                data.insert(*line2ref(linha))
     except FileNotFoundError:
         print("File not found")
     except Exception as e:
@@ -33,21 +31,12 @@ def db2data(db: str, data: dict):
     return data
 
 
-def line2ref(linha: str):
-    contents = linha.strip().split("--+--")
-    tipo = contents.pop()
-    ref = contents.pop()
-    campos = {}
-    for campo in contents:
-        key, value = campo.split("=", 1)
-        if value.strip() != "":
-            campos[key] = value
-    return (campos, ref, tipo)
+def line2ref(linha: str) -> tuple[str, str, fx.Ref]:
+    pass
 
 # Escrita
 
-
-def data2db(data: dict, destino: str):
+def data2db(data: fx.Referencias, destino: str):
     with open(destino, "w", encoding="utf-8") as arquivo:
         for tipo, listofrefs in data.items():
             for ref, campos in listofrefs.items():
