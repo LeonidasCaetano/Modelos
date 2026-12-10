@@ -1,12 +1,13 @@
 # Gerenciamento
 from dataclasses import dataclass
 
+class OperationalError(Exception):
+    pass
 
 Ref = dict[str, str]
 
 class Table:
     tab: dict[str, tuple[str, Ref]]
-    index: list[str]
 
     def drop(self, key: str):
         self.tab.pop(key, {})
@@ -24,14 +25,16 @@ class Referencias:
     referencias: Table
 
     def insert(self, key: str, tipo: str, ref: Ref):
-        if key in self.referencias.index :
-            raise Exception("Key already used")
+        if key in self.referencias.tab.keys() :
+            raise OperationalError("Key already used")
         self.referencias[key] = (tipo, ref)
 
     def remove(self, key: str):
         self.referencias.drop(key)
 
     def edit(self, key: str, list_of_change: dict[str, str]):
+        if key not in self.referencias.tab.keys():
+            raise OperationalError("Reference not defined")
         local_ref = self.referencias.tab[key][1]
         for field, value in list_of_change.items():
             local_ref[field] = value

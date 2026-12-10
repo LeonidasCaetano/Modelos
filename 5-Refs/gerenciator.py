@@ -6,9 +6,11 @@ rel.db_path = "db/"
 
 
 def main():
-    rel.ImportConfig()
+    config_path = "tipos.config"
+
+    config = rel.ImportConfig()
     data = rel.ImportarData()
-    data = rel.Interface(data)
+    rel.Interface(data, config)
     rel.Exportar2Bib(data)
     rel.Exportar2Db(data)
 
