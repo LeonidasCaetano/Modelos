@@ -1,79 +1,101 @@
 from pathlib import Path
-import pandas as pd
-import long as lg
+import runpy
+import sys
 
 
-def get_option() -> str:
-    print("Pastas disponiveis: ")
-    diretorio_atual = Path('.')
-    for p in diretorio_atual.iterdir():
-        if p.is_dir() and not p.name.startswith((".", "_")):
-            print(f"\t{p.name}")
-    return input("Pasta escolhida: ")
+def get_option() -> Path | None:
+    print("Pastas disponíveis:")
+    pastas = sorted(
+        p for p in Path(".").iterdir()
+        if p.is_dir() and not p.name.startswith((".", "_"))
+    )
+    for p in pastas:
+        print(f"\t{p.name}")
+    escolha = input("Pasta escolhida: ").strip()
+    return Path(escolha) if escolha else None
 
 
-def list_exec(pasta: str) -> list[str]:
-    caminho = Path(pasta)
-    return [str(arquivo) for arquivo in caminho.glob("*.py") if not arquivo.name.startswith("__")]
+def list_exec(pasta: Path) -> list[Path]:
+    return sorted(
+        arq for arq in pasta.glob("*.py")
+        if not arq.name.startswith("__")
+    )
 
 
-def showscripts(executable):
+def showscripts(executaveis: list[Path]) -> None:
     print("Executáveis na pasta:")
-    for script in executable:
-        print("\t- ", script)
+    for script in executaveis:
+        print(f"\t- {script.name}")
 
 
 def get_ridof_opt() -> str:
-    print("Options:")
+    print("Opções:")
     print("\tall")
-    print("\tpart <{c-} with c being the filestartname>")
-    print("\tarq <name of the arq>")
-    return input("Option: ")
+    print("\tpart <prefixo>")
+    print("\tarq <nome_do_arquivo>")
+    return input("Opção: ").strip()
 
 
-def get_ridof(opt, executable):
-    option = opt.split()
-    match option[0]:
+def get_ridof(opt: str, executaveis: list[Path]) -> list[Path]:
+    partes = opt.split(maxsplit=1)
+    comando = partes[0]
+    argumento = partes[1].strip() if len(partes) > 1 else ""
+
+    match comando:
         case "all":
-            return executable
-        case "part":
-            return [i for i in executable if f"\\{option[1]}" in i]
-        case "arq":
-            return [i for i in executable if i == option[1]]
+            return executaveis
+        case "part" if argumento:
+            return [arq for arq in executaveis if arq.name.startswith(argumento)]
+        case "arq" if argumento:
+            return [
+                arq for arq in executaveis
+                if arq.name == argumento or arq.stem == argumento
+            ]
         case _:
             return []
 
 
-def get_scripts(executable: list[str]) -> list[str]:
+def get_scripts(executaveis: list[Path]) -> list[Path]:
     rid_opt = get_ridof_opt()
-    if rid_opt.strip() == "":
+    if not rid_opt:
         return []
-    return get_ridof(rid_opt, executable)
+    return get_ridof(rid_opt, executaveis)
 
 
-def dofile(arquivo: str, cont: dict = {}) -> bool:
-    contexto = cont
+def dofile(arquivo: Path) -> bool:
+    pasta_script = str(arquivo.parent.resolve())
+    sys.path.insert(0, pasta_script)
     try:
-        with open(arquivo, "r", encoding="utf-8") as arq:
-            exec(arq.read(), contexto)
+        runpy.run_path(str(arquivo), run_name="__main__")
         return True
     except Exception as e:
-        print(f"Error when execting {arquivo}:\n {e}")
+        print(f"Error when executing {arquivo}:\n {e}")
         return False
+    finally:
+        if pasta_script in sys.path:
+            sys.path.remove(pasta_script)
 
 
 def main():
     pasta = get_option()
-    list_of_exec = list_exec(pasta)
-    showscripts(list_of_exec)
-    list_2_exec = get_scripts(list_of_exec)
-    list_of_scss = list()
-    for script in list_2_exec:
-        longlist = {"lg": lg, "pd": pd} if pasta in (
-            "Tabelas", "Quadros") else {}
-        list_of_scss.append(dofile(script, longlist))
-    for scss, script in zip(list_of_scss, list_2_exec):
-        print(f"{script}: {"Sucesso" if scss else "Erro"}")
+    if not pasta or not pasta.is_dir():
+        print("Pasta inválida ou inexistente.")
+        return
+
+    executaveis = list_exec(pasta)
+    if not executaveis:
+        print("Nenhum script encontrado na pasta.")
+        return
+
+    showscripts(executaveis)
+    selecionados = get_scripts(executaveis)
+    if not selecionados:
+        print("Nenhum script selecionado.")
+        return
+
+    resultados = [(script, dofile(script)) for script in selecionados]
+    for script, sucesso in resultados:
+        print(f"{script.name}: {'Sucesso' if sucesso else 'Erro'}")
 
 
 main()

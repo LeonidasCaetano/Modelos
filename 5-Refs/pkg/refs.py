@@ -1,87 +1,71 @@
 # Gerenciamento
+from dataclasses import dataclass, field
 
 
-def insertref(
-    fields: dict[str, str],
-    ref: str,
-    tipo: str,
-    data: dict[str, dict[str, dict[str, str]]]
-) -> dict[str, dict[str, dict[str, str]]]:
-    if not (tipo in data):
-        data[tipo] = {}
-    if ref in data[tipo]:
-        raise Exception("Referência já existe")
-    data[tipo][ref] = fields
-    return data
+class OperationalError(Exception):
+    pass
 
 
-def editref(
-    listofchange: dict[str, str],
-    ref: str,
-    tipo: str,
-    data: dict[str, dict[str, dict[str, str]]]
-) -> dict[str, dict[str, dict[str, str]]]:
-    for k, v in listofchange.items():
-        data[tipo][ref][k] = v
-    return data
+Ref = dict[str, str]
+
+@dataclass
+class Table:
+    tab: dict[str, tuple[str, Ref]] = field(default_factory=dict)
+
+    def drop(self, key: str):
+        return self.tab.pop(key, None) != None
 
 
-def removeref(ref, tipo, data):
-    try:
-        del data[tipo][ref]
-    except IndexError:
-        raise Exception("Referência não existe")
-    return data
+    def group_by_type(self) -> dict[str, dict[str, Ref]]:
+        grouped: dict[str, dict[str, Ref]] = {}
+        for k, (t, r) in self.tab.items():
+            if t not in grouped:
+                grouped[t] = {}
+            grouped[t][k] = r
+        return grouped
 
 
-def visualizarref(ref, tipo, data, config):
-    print(f"\t{' ' * 4}>>{ref}")
-    for k in config[tipo][0]:
-        if k in data[tipo][ref]:
-            print(f"\t\t{k}: {data[tipo][ref][k]}")
+@dataclass
+class Referencias:
+    referencias: Table = field(default_factory=Table)
+
+    def insert(self, key: str, tipo: str, ref: Ref):
+        if key in self.referencias.tab.keys() :
+            raise OperationalError("Key already used")
+        self.referencias.tab[key] = (tipo, ref)
 
 
-def visualizardata(data, config, opt):
-    match str(opt):
-        case 'todos':
-            for tipo in data:
-                print(f"\t>{tipo}:")
-                for ref in data[tipo]:
-                    visualizarref(ref, tipo, data, config)
-        case _:
-            if not (opt in data):
-                print(f"{opt} type is not in data")
-                return
-            print(f"\t>{opt}:")
-            for ref in data[opt]:
-                visualizarref(ref, opt, data, config)
+    def remove(self, key: str) -> bool:
+        return self.referencias.drop(key)
+
+        
+    def edit(self, key: str, list_of_change: dict[str, str]):
+        if key not in self.referencias.tab.keys():
+            raise OperationalError("Reference not defined")
+        local_ref = self.referencias.tab[key][1]
+        for field, value in list_of_change.items():
+            local_ref[field] = value
 
 
-def getfields_edit(ref, tipo, data, config):
-    listofchange = {}
-    for field in config[tipo][1]:
-        defau = data[tipo][ref][field] if field in data[tipo][ref] else ""
-        listofchange = getfield(field, listofchange, defau)
-    for groupofF in config[tipo][0]:
-        if input("Prosseguir com campos opcionais?\n 1 - Sim\n 2 - Não\n") == "1":
-            for field in groupofF:
-                listofchange = getfield(field, listofchange)
-    return listofchange
+    def view(self, key: str, ref: Ref, config_main: list[str]):
+        print(f"\t{' ' * 4}>>{key}")
+        for k in config_main:
+                if k in ref:
+                    print(f"\t\t{k}: {ref[k]}")
 
 
-def getfields_insert(ref, tipo, data, config):
-    listofchange = {}
-    for field in config[tipo][1]:
-        listofchange = getfield(field, listofchange)
-    for groupofF in config[tipo][0]:
-        if input("Prosseguir com campos opcionais?\n 1 - Sim\n 2 - Não\n") == "1":
-            for field in groupofF:
-                listofchange = getfield(field, listofchange)
-    return listofchange
+    def view_refs(self, config: dict[str, list[list[str]]], opt):
+        grouped = self.referencias.group_by_type()
+        match opt:
+            case 'todos':
+                for t, D in grouped.items():
+                    print(f"\t>{t}:")
+                    for k, r in D.items():
+                        self.view(k, r, config[t][0])
+            case _:
+                print(f"\t>{opt}:")
+                if opt not in grouped.keys():
+                    return
+                for k, r in grouped[opt].items():
+                    self.view(k, r, config[opt][0])
 
-
-def getfield(field, listofchange, defau=""):
-    tmp = prompt(f"{" "*4}{field}: ", default=defau)
-    if tmp not in ["", defau]:
-        listofchange[field] = tmp
-    return listofchange

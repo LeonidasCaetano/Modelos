@@ -1,77 +1,76 @@
 import pkg.refs as fx
 
+RefFields = list[str]
+Config = dict[str, list[RefFields]]
 
-def importbibconfig(file: str):
-    config: dict[str, tuple[list[str], ...]] = dict()
+
+def importbibconfig(file: str) -> Config:
+    config: Config = dict()
     with open(file, "r", encoding="utf-8") as conf:
         for linha in conf:
-            config = line2bibconfig(linha, config)
+            t, data = line2bibconfig(linha)
+            config[t] = data
     return config
 
 
-def line2bibconfig(linha: str, config: dict):
-    opt, req_and_type = linha.strip().split(" --required-- ")
-    optional = [part_o_opt.split() for part_o_opt in opt.split(" --part-- ")]
-    required = req_and_type.split()
-    tipo = required.pop()
-    config[tipo] = (required, *optional)
-    return config
-
-# import data
+def line2bibconfig(linha: str) -> tuple[str, list[RefFields]]:
+    tipo, *fieldss = linha.strip().split("--part--")
+    fields : list[RefFields] = []
+    for group_field in fieldss:
+        fields.append(group_field.strip().split(" "))
+    return tipo, fields
 
 
-def db2data(db: str, data: dict):
-    try:
-        with open(db, "r", encoding="utf-8") as arquivo:
-            for linha in arquivo:
-                fields, ref, tipo = line2ref(linha)
-                data = fx.insertref(fields, ref, tipo, data)
-    except FileNotFoundError:
-        print("File not found")
-    except Exception as e:
-        print(e)
+
+def db2data(db: str) -> fx.Referencias:
+    data = fx.Referencias()
+    with open(db, "r", encoding="utf-8") as arquivo:
+        for linha in arquivo:
+            data.insert(*line2ref(linha))
     return data
 
 
-def line2ref(linha: str):
-    contents = linha.strip().split("--+--")
-    tipo = contents.pop()
-    ref = contents.pop()
-    campos = {}
-    for campo in contents:
-        key, value = campo.split("=", 1)
-        if value.strip() != "":
-            campos[key] = value
-    return (campos, ref, tipo)
-
-# Escrita
+def line2ref(linha: str) -> tuple[str, str, fx.Ref]:
+    key, tipo, *reff = linha.strip().split("--+--")
+    ref : fx.Ref = {}
+    for field in reff:
+        k, v = field.split("=", 1)
+        ref[k] = v
+    return (key, tipo, ref)
 
 
-def data2db(data: dict, destino: str):
+
+def data2db(data: fx.Referencias, destino: str) -> None:
+    tabela = data.referencias.group_by_type()
+
     with open(destino, "w", encoding="utf-8") as arquivo:
-        for tipo, listofrefs in data.items():
-            for ref, campos in listofrefs.items():
-                ref2db(ref, campos, tipo, arquivo)
+        for t, R  in tabela.items():
+            for k, r in R.items():
+                ref2db(k, t, r, arquivo)
 
 
-def ref2db(ref, campos, tipo, arquivo):
+def ref2db(key: str, tipo: str, campos: fx.Ref, arquivo) -> None:
+    arquivo.write(f"{key}--+--{tipo}")
     for field, value in campos.items():
-        arquivo.write(f"{field}={value}--+--")
-    arquivo.write(f"{ref}--+--{tipo}\n")
+        arquivo.write(f"--+--{field}={value}")
+    arquivo.write("\n")
 
 
-def data2bib(data: dict, destino: str):
+
+def data2bib(data: fx.Referencias, destino: str):
+    tabela = data.referencias.group_by_type()
+
     with open(destino, "w", encoding="utf-8") as arquivo:
-        for tipo, listofrefs in data.items():
-            arquivo.write(f"%{tipo}\n")
-            for ref, campos in listofrefs.items():
-                ref2bib(ref, campos, tipo, arquivo)
+        for t, R in tabela.items():
+            arquivo.write(f"%{t}\n")
+            for k, r in R.items():
+                ref2bib(k, t, r, arquivo)
                 arquivo.write("\n")
             arquivo.write("\n")
 
 
-def ref2bib(ref: str, campos: dict[str, str], tipo: str, arquivo):
-    arquivo.write(f"@{tipo}{{{ref}")
+def ref2bib(key: str, tipo: str, campos: fx.Ref, arquivo):
+    arquivo.write(f"@{tipo}{{{key}")
     for field, value in campos.items():
         arquivo.write(f",\n\t{field} = {{{value}}}")
     arquivo.write("\n}\n\n")

@@ -1,14 +1,6 @@
 from prompt_toolkit import prompt
-import pkg.refs as ref
+import pkg.refs as refs
 import pkg.database as db
-
-config: dict[str, tuple] = {}
-config_path = "tipos.config"
-
-bib_path = ""
-db_path = ""
-file_src: list[str] = []
-
 
 class InterationError(Exception):
     pass
@@ -17,116 +9,84 @@ class InterationError(Exception):
 # =============================================================================
 
 
-def error_block(f):
-    def wrapper(l, v):
-        try:
-            return f(l, v), True
-        except FileNotFoundError:
-            print(f"Erro em {v}: Arquivo não encontrado")
-        return v, False
-    return wrapper
+def ImportConfig(config_path) -> db.Config:
+    return db.importbibconfig(config_path)
 
 
-# =============================================================================
-
-
-def ImportConfig():
-    global config
-    config = db.importbibconfig(config_path)
-
-
-def ImportarData(data: dict = {}):
-    global file_src
-    print("Insira o nome dos arquivos que estão as referencias um a um (somente nome)")
-    print("Se não existir mais, insira um espaço em branco")
-    while True:
-        newfile = input(f"1º arquivo: ")
-        if newfile.strip() == "":
-            break
-
-        if newfile in file_src:
-            print("Arquivo já carregado")
-            continue
-
-        data, scss = error_block(db.db2data)(f"{db_path}{newfile}.refdb", data)
-        if scss:
-            file_src.append(newfile.strip())
-    return data
+def ImportarData(db_path: str) -> tuple[refs.Referencias, str]:
+    print("Insira o nome do arquivo em que estão as referencias(somente nome)")
+    print("Caso não exista, insira o nome do que irá exportar")
+    
+    newfile = input(f"Arquivo: ").strip()
+    try:
+        data = db.db2data(f"{db_path}{newfile}.refdb")
+    except FileNotFoundError:
+        print(f"{f"{db_path}{newfile}.refdb"} será criado")
+        data = refs.Referencias()
+    return data, newfile
 
 
 # =============================================================================
 
 
 def get_option(
-    part_config: tuple[tuple[str, ...], ...],
-    ref: dict = {}
-) -> dict[str, str]:
+    part_config: list[db.RefFields],
+    ref: refs.Ref = {}
+) -> refs.Ref:
 
-    cont: dict[str, str] = dict()
+    cont: refs.Ref = dict()
     for campo in part_config[0]:
-        entrada = prompt(f"{campo}: ", default=ref.get(campo, ""))
-        if entrada.strip() != "":
-            cont[campo] = entrada
-
-    opt = input("Deseja verificar campos opcionais? Y/n\n")
-    if opt == "Y":
-        for campos in part_config[1:]:
-            for campo in campos:
-                cont[campo] = prompt(f"{campo}: ", default=ref.get(campo, ""))
+        cont[campo] = prompt(f"{campo}: ", default=ref.get(campo, "")).strip()
+        
+        
+    for campos in part_config[1:]:
+        opt = input("Deseja verificar campos opcionais? Y/n\n")
+        if opt == "n":
+            break
+        for campo in campos:
+            cont[campo] = prompt(f"{campo}: ", default=ref.get(campo, "")).strip()
     return cont
 
 
-def InsertRef(data: dict = {}) -> dict:
-    tipo = prompt("Insira o tipo da referencia: ", default="book")
-    if tipo not in config:
+def InsertRef(data: refs.Referencias, config: db.Config) -> None:
+    tipo = input("Insira o tipo da referencia: ")
+    if tipo not in config.keys():
         raise InterationError("Tipo de referência não definido")
-    chave = prompt("Insira a chave da referência: ")
+    chave = input("Insira a chave da referência: ")
     change = get_option(config[tipo], {})
-    data = ref.insertref(change, chave, tipo, data)
-    return data
+    data.insert(chave, tipo, change)
 
 
-def EditarRef(data: dict) -> dict:
-    tipo = prompt("Insira o tipo da referencia: ", default="book")
-    if tipo not in config:
-        raise InterationError("Tipo de referência não definido")
-    chave = prompt("Insira a chave da referência: ")
-    if tipo not in data or chave not in data[tipo]:
+def EditarRef(data: refs.Referencias, config: db.Config) -> None:
+    chave = input("Insira a chave da referência: ")
+    if chave not in data.referencias.tab.keys():
         raise InterationError("Referência não existe!")
-    change = get_option(config[tipo], data[tipo][chave])
-    data = ref.editref(change, chave, tipo, data)
-    return data
+    tipo = data.referencias.tab[chave][0]
+    change = get_option(config[tipo], data.referencias.tab[chave][1])
+    data.edit(chave, change)
 
 
-def RemoverRef(data: dict) -> dict:
-    tipo = prompt("Insira o tipo da referencia: ", default="book")
-    if tipo not in config:
-        raise InterationError("Tipo de referência não definido")
+def RemoverRef(data: refs.Referencias) -> None:
     chave = prompt("Insira a chave da referência: ")
-    data = ref.removeref(chave, tipo, data)
-    return data
+    print("Removido com sucesso" if data.remove(chave) else "Chave inexistente")
 
 
-def Visualizarref(data: dict) -> None:
+def Visualizarref(data: refs.Referencias, config: db.Config) -> None:
     tipo = prompt(
         "Insira o tipo da referencia a ser visualizado: ", default="todos")
-    ref.visualizardata(data, config, tipo)
+    data.view_refs(config, tipo)
 
 
 # =============================================================================
 
 
-def Exportar2Bib(data: dict):
-    bib_arq = file_src[0] if len(file_src) == 1 else input(
-        "Para qual arquivo deve-se exportar as referências feitas? ")
-    dest_bib = f"{bib_path}{bib_arq}.bib"
+def Exportar2Bib(data: refs.Referencias, path: str, file: str):
+    dest_bib = f"{path}{file}.bib"
     db.data2bib(data, dest_bib)
 
 
-def Exportar2Db(data: dict):
-    db_arq = file_src[0] if len(file_src) == 1 else input(
-        "Para qual arquivo deve-se exportar os dados? ")
-    dest_db = f"{db_path}{db_arq}.refdb"
+def Exportar2Db(data: refs.Referencias, path: str, file: str):
+    dest_db = f"{path}{file}.refdb"
     db.data2db(data, dest_db)
 
 
@@ -143,27 +103,34 @@ def Get_entrada_opt():
     return input("Opção: ")
 
 
-def Interface(data):
-    try:
-        while True:
-            entrada = Get_entrada_opt()
+def Interface(data: refs.Referencias, config: db.Config):
+    counter = 0
+
+    while True:
+        counter+=1
+        entrada = Get_entrada_opt()
+        try:
             match entrada:
                 case "1":
-                    data = InsertRef(data)
+                    InsertRef(data, config)
                 case "2":
-                    data = EditarRef(data)
+                    EditarRef(data, config)
                 case "3":
-                    data = RemoverRef(data)
+                    RemoverRef(data)
                 case "4":
-                    Visualizarref(data)
+                    Visualizarref(data, config)
                 case "5":
                     break
                 case _:
                     print("Insira uma opção válida!")
-    except InterationError as e:
-        print("Something went wrong")
-        print(e)
-    except Exception as e:
-        print("Something went wrong")
-        print(e)
-    return data
+
+        except InterationError as e:
+            print("Something went wrong")
+            print(e)
+        except Exception as e:
+            print("Something went wrong")
+            print(e)
+
+        if counter > 100:
+            print("Você deveria tomar um café e descansar")
+            break

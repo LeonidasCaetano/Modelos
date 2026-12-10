@@ -88,18 +88,17 @@ def long(
 
     Parameters
     ----------
-        self: Objeto Styler
-        buf: Caminho para exportar, se não informado será retornado 
-        environment: tipo da tabela, se não informado será exportado somente o conteúdo
-        columns_format: formatação das colunas
-        caption: Titulo da tabela
-        label: Nome usado para referenciar a tabela (hyperref)
-        fonte: Referência utilizada na fonte
-        continue_phrase: Frase utilizada no fim de uma página quando a ilustração ainda não acabou
-        **kwargs: Outros comandos usados na função Styler.to_latex
+        self: Objeto Styler\n
+        buf: Caminho para exportar, se não informado será retornado\n
+        environment: tipo da tabela, se não informado será exportado somente o conteúdo\n
+        columns_format: formatação das colunas\n
+        caption: Titulo da tabela\n
+        label: Nome usado para referenciar a tabela (hyperref)\n
+        fonte: Referência utilizada na fonte\n
+        continue_phrase: Frase utilizada no fim de uma página quando a ilustração ainda não acabou\n
+        **kwargs: Outros comandos usados na função Styler.to_latex\n
     examples
     --------
-        >>> sim
     """
     longstr = self.to_latex(environment="longtable", caption=caption,
                             label=label, hrules=True, **kwargs)
