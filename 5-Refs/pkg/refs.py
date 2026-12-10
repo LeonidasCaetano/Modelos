@@ -1,16 +1,21 @@
 # Gerenciamento
 from dataclasses import dataclass
 
+
 class OperationalError(Exception):
     pass
 
+
 Ref = dict[str, str]
+
 
 class Table:
     tab: dict[str, tuple[str, Ref]]
 
+
     def drop(self, key: str):
-        self.tab.pop(key, {})
+        return self.tab.pop(key, None) == None
+
 
     def group_by_type(self) -> dict[str, dict[str, Ref]]:
         grouped: dict[str, Table]
@@ -29,9 +34,11 @@ class Referencias:
             raise OperationalError("Key already used")
         self.referencias[key] = (tipo, ref)
 
-    def remove(self, key: str):
-        self.referencias.drop(key)
 
+    def remove(self, key: str) -> bool:
+        return self.referencias.drop(key)
+
+        
     def edit(self, key: str, list_of_change: dict[str, str]):
         if key not in self.referencias.tab.keys():
             raise OperationalError("Reference not defined")
@@ -39,11 +46,13 @@ class Referencias:
         for field, value in list_of_change.items():
             local_ref[field] = value
 
+
     def view(self, key: str, ref: Ref, config_main: list[str]):
         print(f"\t{' ' * 4}>>{key}")
         for k in config_main:
                 if k in ref:
                     print(f"\t\t{k}: {ref[k]}")
+
 
     def view_refs(self, config: dict[str, list[list[str]]], opt):
         grouped = self.referencias.group_by_type()
