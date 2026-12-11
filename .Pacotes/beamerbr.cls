@@ -1,6 +1,6 @@
 %=========================================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{BeamerBR}[2014/08/16 Example LaTeX class]
+\ProvidesClass{BeamerBR}[2026/12/11 A beamer class]
 
 \DeclareOption{booktabs}{\def\@bktbspkg{\RequirePackage{booktabs}}}
 \DeclareOption{chemfig}{\def\@chmfgpkg{\RequirePackage{chemfig}}}
