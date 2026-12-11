@@ -1,16 +1,18 @@
 import pkg.Interation as rel
 
-rel.config_path = "pkg/tipos.config"
-rel.bib_path = "bib/"
-rel.db_path = "db/"
+
 
 
 def main():
-    rel.ImportConfig()
-    data = rel.ImportarData()
-    data = rel.Interface(data)
-    rel.Exportar2Bib(data)
-    rel.Exportar2Db(data)
+    config_path = "pkg/tipos.config"
+    bib_path = "bib/"
+    db_path = "db/"
+
+    config = rel.ImportConfig(config_path)
+    data, file = rel.ImportarData(db_path)
+    rel.Interface(data, config)
+    rel.Exportar2Bib(data,bib_path, file)
+    rel.Exportar2Db(data, db_path, file)
 
 
 main()

@@ -16,7 +16,7 @@
 
 %=========================================================================================
 %pacotes
-\RequirePackage[english,brazil]{babel}%Pacote BR
+\RequirePackage[english,brazilian]{babel}%Pacote BR
 
 %==================================================================
 \RequirePackage{mathtools}
