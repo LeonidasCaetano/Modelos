@@ -1,21 +1,21 @@
 %=========================================================================================
 %tipo né
-\documentclass[12pt, imakeidx]{Pacotes/articlebr}
+\documentclass[12pt, imakeidx]{.Pacotes/articlebr}
 %==================================================================
 %pacotes
-\input{PreAmbulo/10Pacotes}
+\input{.PreAmbulo/10Pacotes}
 %==================================================================
 %titles & alineas
-\usepackage{Pacotes/pagesec}
+\usepackage{.Pacotes/pagesec}
 %==================================================================
 %Formatar sumário
-\usepackage{Pacotes/sumario}
+\usepackage{.Pacotes/sumario}
 %==================================================================
 %formatar referencias e citações
-\usepackage[4-Refs/referencias.bib]{Pacotes/refs}
+\usepackage[4-Refs/bib/referencias.bib]{.Pacotes/refs}
 %==================================================================
 %tikz
-\input{PreAmbulo/90Tikz}
+\input{.PreAmbulo/90Tikz}
 %\usetikzlibrary{external}
 %\tikzexternalize[prefix=Ilustrações/Tikz/]
 %==================================================================
@@ -26,19 +26,16 @@
 \institution		{}
 \campus			{}
 %=============================================
-\autorum	 		{Leonidas Caetano da Silva}
-\autordois	 	{}
-\autortres	 	{}
-\autorquatro 	{}
-\orientador	 	{}
-\coorientador	{}
+\addAutor 		{Leonidas Caetano da Silva}{Fundação Getulio Vargas}{leonidascaetano.silva@gmail.com}
+\addOrientador	 	{ }{ }{ }
+\addCoorientador	{ }{ }{ }
 %=============================================
 \palavraschaves	{"LuaLaTeX", "ABNT", "Python", }
 %==================================================================
 %\usepackage{todonotes}
 %=========================================================================================
 \begin{document}
-\input{PreAmbulo/120SetsIniciais}
+\input{.PreAmbulo/120SetsIniciais}
 %==================================================================
 \begin{titlepage}
 \makeatletter
