@@ -14,4 +14,8 @@
 *.toc
 *.pdf
 *.tdo
+*.nav
+*.snm
+*.vrb
+
 *__pycache__*
