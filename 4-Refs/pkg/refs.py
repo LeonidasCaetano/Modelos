@@ -8,6 +8,7 @@ class OperationalError(Exception):
 
 Ref = dict[str, str]
 
+
 @dataclass
 class Table:
     tab: dict[str, tuple[str, Ref]] = field(default_factory=dict)

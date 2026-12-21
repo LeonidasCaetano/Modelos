@@ -4,7 +4,7 @@ import pkg.Interation as rel
 
 
 def main():
-    config_path = "pkg/tipos.config"
+    config_path = "config.txt"
     bib_path = "bib/"
     db_path = "db/"
 
