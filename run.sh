@@ -31,51 +31,34 @@ if [ ! -f "$NAME.tex" ]; then
 fi
 
 
-if ! lualatex -interaction=nonstopmode "$NAME.tex"; then
+if ! lualatex -interaction=nonstopmode -aux-directory=Aux "$NAME.tex"; then
     echo "Critical error at compilation."
     exit 1
 fi
 
 if [ "$RUN_BIBER" = true ]; then
-    if [ -f "$NAME.bcf" ]; then
-        biber "$NAME" || echo "Warning: Error at Biber."
+    if [ -f "Aux/$NAME.bcf" ]; then
+        biber --output-directory=Aux "$NAME" || echo "Warning: Error at Biber."
     else
         echo ">>> Warning: Biber was required, but the file $NAME.bcf was not found."
     fi
 fi
 
 if [ "$RUN_MAKEINDEX" = true ]; then
-    if [ -f "$NAME.idx" ]; then
-        makeindex "$NAME.idx" || echo "Warning: Error at Makeindex."
+    if [ -f "Aux/$NAME.idx" ]; then
+        makeindex "Aux/$NAME.idx" || echo "Warning: Error at Makeindex."
     else
         echo ">>> Aviso: Makeindex was required, but the file $NAME.idx was not found."
     fi
 fi
 
-lualatex -interaction=nonstopmode "$NAME.tex"
+lualatex -interaction=nonstopmode -aux-directory=Aux "$NAME.tex"
 
 if [ "$RUN_BIBER" = true ] || [ "$RUN_MAKEINDEX" = true ]; then
-    lualatex -interaction=nonstopmode "$NAME.tex"
+    lualatex -aux-directory=Aux -interaction=nonstopmode "$NAME.tex"
 fi
 
 if [ ! -f "$NAME.pdf" ]; then
     echo " Error: the file $NAME.pdf was not generated."
     exit 1
 fi
-
-# rm $NAME.aux
-#rm $NAME.bbl
-#rm $NAME.bcf
-#rm $NAME.blg
-#rm $NAME.idx
-#rm $NAME.ilg
-#rm $NAME.ind
-#rm $NAME.log
-#rm $NAME.lol
-#rm $NAME.out
-#rm $NAME.pdf
-#rm $NAME.run.xml
-#rm $NAME.sig.lua
-#rm $NAME.toc
-
-
