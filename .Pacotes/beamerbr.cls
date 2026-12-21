@@ -76,51 +76,6 @@
 
 %=========================================================================================
 
-%
-%\renewcommand{\labelenumi}{\alph{enumi}\hfill)}
-%\renewcommand{\labelenumii}{--}
-%
-%\renewcommand{\labelitemi}{\textbullet}
-%\renewcommand{\labelitemii}{--}
-%
-%\setlist[itemize,1]{align = left,
-%	topsep = 0cm,
-%	itemindent = .5cm+1em,
-%	leftmargin = 1.5cm, 
-%	labelwidth = .5cm,
-%	labelsep = 1em, 
-%	labelindent = 0cm, 
-%	listparindent = 0.5cm+1em,
-%	itemsep = 0cm,
-%	parsep = \parskip
-%}
-%
-%\setlist[enumerate,1]{align = left,
-%	topsep = 0cm,
-%	itemindent = .5cm+1em,
-%	leftmargin = 1.5cm, 
-%	labelwidth = .5cm,
-%	labelsep = 1em, 
-%	labelindent = 0cm, 
-%	listparindent = 0.5cm+1em,
-%	itemsep = 0cm,
-%	parsep = \parskip
-%}
-%
-%\setlist[enumerate,2]{align = left,
-%	topsep = 0cm,
-%	itemindent = .5cm+1em,  
-%	leftmargin = 0cm, 
-%	labelwidth = .5cm,
-%	labelsep = 1em, 
-%	labelindent = 0cm, 
-%	listparindent = 0.5cm+1em,
-%	itemsep = 0cm,
-%	parsep = \parskip
-%}
-
-%=========================================================================================
-
 %novos comandos
 %==================================================================
 %definemodel
