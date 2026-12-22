@@ -81,87 +81,67 @@
 %definemodel
 \begin{luacode*}
 	main_doc_meta = {}
-	main_doc_meta.title = ""
-	main_doc_meta.title_abrev = ""
-	main_doc_meta.subtitle = ""
-	main_doc_meta.institution = ""
-	main_doc_meta.institution_abrev = ""
+	main_doc_meta.title = { ["title"] = "", ["abrev"] = "", ["subtitle"] = ""}
+	main_doc_meta.institution = { ["name"] = "", ["abrev"] = ""}
 	main_doc_meta.date = ""
 	main_doc_meta.place = ""
 	--
-	main_doc_meta.autors = {}
-	main_doc_meta.autors_abrev = {}
-	main_doc_meta.institutions = {}
-	main_doc_meta.emails = {}
-	--
+	main_doc_meta.authors = {}
 	main_doc_meta.advisor = {}
 	main_doc_meta.coadvisor = {}
 	--
 	main_doc_meta.keywords = ""
 	main_doc_meta.epigraphy = ""
-	--
-	function juntar_lista(lista)
-    	local n = #lista
-    	if n == 0 then
-   	    	return ""
-    	elseif n == 1 then
-    	    return lista[1]
-    	else
-        	return table.concat(lista, ", ", 1, n - 1) .. " e " .. lista[n]
-    end
-end
 \end{luacode*}
 %==================================================================
-\newcommand{\setTitle}[2]{
+\newcommand{\@setDocVar}[2]{
 	\luaexec{
-		main_doc_meta.title = \luastring{#2}
-		main_doc_meta.title_abrev = \luastring{#1}
-	}
-}
-\newcommand{\setSubtitle}[1]{
-	\luaexec{
-		main_doc_meta.subtitle = \luastring{#1}
-	}
-}
-\newcommand{\setLocal}[1]{
-	\luaexec{
-		main_doc_meta.place = \luastring{#1}
-	}
-}
-\newcommand{\setInstitution}[2]{
-	\luaexec{
-		main_doc_meta.institution = \luastring{#2}
-		main_doc_meta.institution_abrev = \luastring{#1}
+		main_doc_meta.#1 = \luastring{#2}
 	}
 }
 
+\newcommand{\@addTableToDocVar}[2]{
+	\luaexec{
+		for k, v in pairs(#2) do
+			main_doc_meta.#1[k] = v
+		end
+	}
+}
+
+\newcommand{\setTitle}[3]{
+	\@addTableToDocVar{title}{ {["title"] = \luastring{#2}, ["subtitle"] = \luastring{#3}, ["titleabrev"] = \luastring{"#1"}} }
+}
+
+\newcommand{\setLocal}[1]{
+	\@setDocVar{place}{#1}
+}
+
+\newcommand{\setDate}[1][\today]{
+	\@setDocVar{date}{#1}
+}
+
+\newcommand{\setInstitution}[2]{
+	\@addTableToDocVar{institution}{ { ["institution"] = \luastring{#2}, ["institution_abrev"] = \luastring{#1} } }
+}
+
 \newcommand{\addAutor}[4]{
-	\luaexec{
-		table.insert(main_doc_meta.autors, \luastring{#1})
-		table.insert(main_doc_meta.autors_abrev, \luastring{#2})
-		table.insert(main_doc_meta.institutions, \luastring{#3})
-		table.insert(main_doc_meta.emails, \luastring{#4})
-	}
+	\@addTableToDocVar{authors}{ { ["name"] = \luastring{#1}, ["name_abrev"] = \luastring{#2}, ["institution"] = \luastring{#3}, ["email"] = \luastring{#4} } }
 }
-\newcommand{\addOrientador}[1]	{
-	\luaexec{
-		table.insert(main_doc_meta.advisor, \luastring{#1})
-	}
+
+\newcommand{\addOrientador}[4]	{
+	\@addTableToDocVar{advisor}{ { ["name"] = \luastring{#1}, ["name_abrev"] = \luastring{#2}, ["institution"] = \luastring{#3}, ["email"] = \luastring{#4} } }
 }
-\newcommand{\addCoorientador}[1]{
-	\luaexec{
-		table.insert(main_doc_meta.coadvisor, \luastring{#1})
-	}
+
+\newcommand{\addCoorientador}[4]{
+	\@addTableToDocVar{coadvisor}{ { ["name"] = \luastring{#1}, ["name_abrev"] = \luastring{#2}, ["institution"] = \luastring{#3}, ["email"] = \luastring{#4} } }
 }
+
 \newcommand{\palavraschaves}[1]{
-	\luaexec{
-		main_doc_meta.keywords = \luastring{#1}
-	}
+	\@setDocVar{keywords}{#1}
 }
+
 \newcommand{\epigraphy}[1]{
-	\luaexec{
-		main_doc_meta.epigraphy = \luastring{#1}
-	}
+	\@setDocVar{epigraphy}{#1}
 }
 %==================================================================
 \def\frontpages{
@@ -275,13 +255,14 @@ end
 			pdfpagemode=FullScreen
 	}
 
-	\title[\directlua{ tex.sprint( main_doc_meta.title_abrev )}]
-			{\directlua{tex.sprint(main_doc_meta.title)}}
-	\subtitle{\directlua{tex.sprint(main_doc_meta.subtitle)}}
-	\institute[\directlua{tex.sprint(main_doc_meta.institution_abrev)}]
-			{\directlua{tex.sprint(main_doc_meta.institution)}}
-	\author[\directlua{tex.sprint( juntar_lista( main_doc_meta.autors_abrev ) )}]
-			{\directlua{tex.sprint( juntar_lista( main_doc_meta.autors ) )}}
+	\title[\directlua{ tex.sprint( main_doc_meta.title.abrev) }]
+			{\directlua{ tex.sprint(main_doc_meta.title.title) }}
+	\subtitle{\directlua{ tex.sprint(main_doc_meta.title.subtitle) }}
+
+	\institute[\directlua{ tex.sprint(main_doc_meta.institution.abrev) }]
+			{\directlua{ tex.sprint(main_doc_meta.institution.name) }}
+	\author[\directlua{ tex.sprint( print_table( main_doc_meta.authors, ", ", " e ", function(T) return T.abrev end ) ) }]
+			{\directlua{ tex.sprint( print_table( main_doc_meta.authors, ", ", " e ", function(T) return T.name end ) ) }}
 	\date[\data]{\today}
 
 	\makeatletter
@@ -292,8 +273,8 @@ end
 	\makeatother
 
 	\hypersetup{
-			pdftitle={ \directlua{ tex.sprint( main_doc_meta.title )} },
-			pdfauthor={ \directlua{tex.sprint( juntar_lista( main_doc_meta.autors ) )} },
+			pdftitle={ \directlua{ tex.sprint( main_doc_meta.title.title )} },
+			pdfauthor={ \directlua{tex.sprint( print_table( main_doc_meta.authors, ", ", " e ", function(T) return T.name end ) )} },
 			pdfcreator={Leonidas Caetano},
 			pdfkeywords={\directlua{ tex.sprint(main_doc_meta.keywords) }}
 	}
