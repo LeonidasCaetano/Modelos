@@ -4,6 +4,12 @@
 
 \DeclareOption{booktabs}{\def\@bktbspkg{\RequirePackage{booktabs}}}
 \DeclareOption{chemfig}{\def\@chmfgpkg{\RequirePackage{chemfig}}}
+\DeclareOption{loop}{
+	\def\@loopspkgs{
+		\RequirePackage{pgffor}
+		\RequirePackage{forloop}
+	}
+}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{beamer}}
 \ProcessOptions\relax
 \LoadClass{beamer}
@@ -45,21 +51,11 @@
 \RequirePackage{etoolbox}
 
 %==================================================================
-\ifdefined\directlua
-	\RequirePackage{fontspec}%mudar fonte
-	\RequirePackage{luacode}
-\fi
-\ifdefined\pdfoutput
-	\RequirePackage{helvet}
-	\renewcommand{\familydefault}{\sfdefault}%Arial
-\fi
-\ifdefined\XeTeXversion
-	\RequirePackage{mathspec}%mudar fonte
-\fi
+\RequirePackage{fontspec}%mudar fonte
+\RequirePackage{luacode}
 
 %==================================================================
-\RequirePackage{pgffor}%loop option 1 
-\RequirePackage{forloop}%loop option 2
+\ifdefined\@loopspkgs \@loopspkgs\fi
 
 %==================================================================
 \RequirePackage{appendix}
@@ -248,10 +244,10 @@
 %=========================================================================================
 
 \pretocmd{\document}{
+	%\hypersetup{draft}
 	\hypersetup{
 			linktoc = all,
 			hidelinks,
-			%draft,
 			pdfpagemode=FullScreen
 	}
 
